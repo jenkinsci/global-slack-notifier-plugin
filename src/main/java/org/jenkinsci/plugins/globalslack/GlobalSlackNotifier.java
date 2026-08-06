@@ -31,8 +31,52 @@ public class GlobalSlackNotifier extends RunListener<Run<?, ?>> implements Descr
 
     @Override
     public void onCompleted(Run<?, ?> run, TaskListener listener) {
+        if (!isInAllowedFolder(run)) { return; }
         publish( run, listener);
     }
+
+      /**
+       * True when this run's job falls inside one of the folders configured in
+       * "Only notify for jobs in these folders".
+       *
+       * An empty or unset value means no restriction, so every job notifies - the
+       * original behaviour of this plugin. Any problem reading the configuration also
+       * falls back to notifying, so a configuration fault can never silently mute
+       * notifications.
+       */
+      boolean isInAllowedFolder(Run<?, ?> run) {
+          String allowedFolders;
+          try {
+              allowedFolders = getDescriptorImpl().getAllowedFolders();
+          } catch (Exception | AssertionError e) {
+              return true;
+          }
+          if (StringUtils.isBlank(allowedFolders)) { return true; }
+          if (run == null || run.getParent() == null) { return true; }
+          return matchesScope(run.getParent().getFullName(), allowedFolders);
+      }
+
+      /**
+       * Prefix match against a job's full name, which is the '/'-separated chain of item
+       * names - for example "PREPROD/my-service", or "my-job" for a job at the root.
+       *
+       * A configured "PROD" matches "PROD/x" and "PROD/sub/x", but deliberately not
+       * "PRODUCTION-thing" (a root job that merely starts with the same letters) nor
+       * "DEV/PROD/x" (a nested folder of the same name). Matching is case-sensitive
+       * because Jenkins item names are.
+       */
+      static boolean matchesScope(String jobFullName, String allowedFolders) {
+          if (jobFullName == null) { return true; }
+          for (String candidate : allowedFolders.split(",")) {
+              String prefix = candidate.trim();
+              while (prefix.endsWith("/")) { prefix = prefix.substring(0, prefix.length() - 1); }
+              if (prefix.isEmpty()) { continue; }
+              if (jobFullName.equals(prefix) || jobFullName.startsWith(prefix + "/")) {
+                  return true;
+              }
+          }
+          return false;
+      }
 
 
     public Descriptor<GlobalSlackNotifier> getDescriptor() {
@@ -160,6 +204,8 @@ public class GlobalSlackNotifier extends RunListener<Run<?, ?>> implements Descr
         private String abortedRoom;
         private String abortedMessage;
         private boolean notifyOnAborted;
+
+        private String allowedFolders;
 
         public DescriptorImpl() {
             try{
@@ -304,6 +350,14 @@ public class GlobalSlackNotifier extends RunListener<Run<?, ?>> implements Descr
 			return notifyOnAborted;
 		}
 
+		/**
+		 * @return the allowedFolders - comma separated folder paths whose jobs may
+		 *         notify Slack, e.g. "PROD,PREPROD". Empty means every job notifies.
+		 */
+		public String getAllowedFolders() {
+			return allowedFolders;
+		}
+
 
 		@DataBoundSetter
         public void setSuccessMessage(String successMessage) { this.successMessage = successMessage; }
@@ -357,5 +411,10 @@ public class GlobalSlackNotifier extends RunListener<Run<?, ?>> implements Descr
 
         @DataBoundSetter
         public void setNotifyOnAborted(boolean notifyOnAborted) { this.notifyOnAborted = notifyOnAborted; }
+
+
+
+        @DataBoundSetter
+        public void setAllowedFolders(String allowedFolders) { this.allowedFolders = allowedFolders; }
       }
 }
