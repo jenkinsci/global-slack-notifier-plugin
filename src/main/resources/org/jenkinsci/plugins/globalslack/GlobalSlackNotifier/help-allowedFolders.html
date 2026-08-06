@@ -1,0 +1,24 @@
+<div>
+  <p>
+    Restricts notifications to jobs inside the listed folders. Comma separated, for
+    example: <code>PROD,PREPROD</code>
+  </p>
+  <p>
+    <strong>Leave empty to notify for every job</strong> on this controller, which is this
+    plugin's default behaviour.
+  </p>
+  <p>
+    Entries are matched as folder path prefixes against a job's full name, so
+    <code>PROD</code> matches <code>PROD/web</code> and
+    <code>PROD/backend/api</code>, but not a root job named
+    <code>PRODUCTION-notes</code>, and not <code>DEV/PROD/web</code>. Nested
+    folders can be named directly, e.g. <code>team-a/PROD</code>.
+  </p>
+  <p>
+    Matching is <strong>case sensitive</strong>, because Jenkins item names are.
+  </p>
+  <p>
+    <strong>Note:</strong> renaming or moving a folder listed here changes which jobs
+    notify. Update this field whenever folders are reorganised.
+  </p>
+</div>
