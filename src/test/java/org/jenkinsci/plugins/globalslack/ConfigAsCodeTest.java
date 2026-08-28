@@ -1,10 +1,10 @@
 package org.jenkinsci.plugins.globalslack;
 
 import hudson.model.Result;
+import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
 import org.jvnet.hudson.test.JenkinsRule;
-import org.junit.Assert;
 
 public class ConfigAsCodeTest {
 

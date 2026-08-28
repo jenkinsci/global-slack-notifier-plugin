@@ -1,0 +1,36 @@
+services:
+  build-java17:
+    image: maven:3.9-eclipse-temurin-17
+    working_dir: /workspace
+    entrypoint: ["/workspace/docker/entrypoint.sh"]
+    volumes:
+      - .:/workspace
+      - m2-cache:/root/.m2
+    command: mvn -B -ntp clean verify
+
+  build-java21:
+    image: maven:3.9-eclipse-temurin-21
+    working_dir: /workspace
+    entrypoint: ["/workspace/docker/entrypoint.sh"]
+    depends_on:
+      build-java17:
+        condition: service_completed_successfully
+    volumes:
+      - .:/workspace
+      - m2-cache:/root/.m2
+    command: mvn -B -ntp clean verify
+
+  build-java25:
+    image: maven:3.9-eclipse-temurin-25
+    working_dir: /workspace
+    entrypoint: ["/workspace/docker/entrypoint.sh"]
+    depends_on:
+      build-java21:
+        condition: service_completed_successfully
+    volumes:
+      - .:/workspace
+      - m2-cache:/root/.m2
+    command: mvn -B -ntp clean verify
+
+volumes:
+  m2-cache:
