@@ -18,7 +18,7 @@ import net.sf.json.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.jenkinsci.Symbol;
 import org.kohsuke.stapler.DataBoundSetter;
-import org.kohsuke.stapler.StaplerRequest;
+import org.kohsuke.stapler.StaplerRequest2;
 
 @Extension
 public class GlobalSlackNotifier extends RunListener<Run<?, ?>> implements Describable<GlobalSlackNotifier> {
@@ -35,11 +35,11 @@ public class GlobalSlackNotifier extends RunListener<Run<?, ?>> implements Descr
     }
 
     public DescriptorImpl getDescriptorImpl() {
-        return (DescriptorImpl) Jenkins.getInstance().getDescriptorOrDie(GlobalSlackNotifier.class);
+        return (DescriptorImpl) Jenkins.get().getDescriptorOrDie(GlobalSlackNotifier.class);
     }
 
     public SlackNotifier.DescriptorImpl getSlackDescriptor() {
-        return (SlackNotifier.DescriptorImpl) Jenkins.getInstance().getDescriptor(SlackNotifier.class);
+        return (SlackNotifier.DescriptorImpl) Jenkins.get().getDescriptor(SlackNotifier.class);
     }
 
     public SlackMessage getSlackMessage(Result result) {
@@ -175,7 +175,7 @@ public class GlobalSlackNotifier extends RunListener<Run<?, ?>> implements Descr
         }
 
         @Override
-        public boolean configure(StaplerRequest req, JSONObject formData) {
+        public boolean configure(StaplerRequest2 req, JSONObject formData) {
             req.bindJSON(this, formData);
 
             save();

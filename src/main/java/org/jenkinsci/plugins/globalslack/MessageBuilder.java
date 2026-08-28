@@ -245,7 +245,7 @@ public class MessageBuilder {
     public String escape(String string) {
         StringBuffer pattern = new StringBuffer();
         String[] links = extractReplaceLinks(aTag.matcher(string), pattern);
-        return MessageFormat.format(escapeCharacters(pattern.toString()), links);
+        return MessageFormat.format(escapeCharacters(pattern.toString()), (Object[]) links);
     }
 
     public String toString() {
